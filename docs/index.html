@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Finder Expo</title>
+<title>Finder Impo</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -97,7 +97,7 @@
 
 <div id="appWrap">
   <div id="left">
-    <h2>🔎 Finder Expo</h2>
+    <h2>🔎 Finder Impo</h2>
     <div id="status">প্রস্তুত।</div>
 
     <details id="conn">
@@ -135,8 +135,8 @@
 
     <div>
       <label for="startId">URL-এর লিংক নাম্বার লিখুন</label>
-      <input id="startId" type="text" inputmode="numeric" dir="ltr" placeholder="যেমন: 4289912">
-      <small id="minStartHint">সর্বনিম্ন 4289912 বা তার পরের লিংক নাম্বার দিতে হবে (ইংরেজি সংখ্যায়)</small>
+      <input id="startId" type="text" inputmode="numeric" dir="ltr" placeholder="যেমন: 5005476">
+      <small id="minStartHint">সর্বনিম্ন 5005476 বা তার পরের লিংক নাম্বার দিতে হবে (ইংরেজি সংখ্যায়)</small>
     </div>
 
     <div class="row">
@@ -172,7 +172,7 @@
   const SHEET_API    = "https://script.google.com/macros/s/AKfycbxiHUd9jAIP9rcfIqB96tGOArjc5sBXrPTQNYDNcQkojnAeZKHq39NESuv9dUK-R8Hdcw/exec";
   const CONFIG_KEY   = "MIN_START_NUM";
   const PRINT_BASE   = "http://122.152.50.54:81/cnf_final/final/cms/admin/?app=cnf-export&action=_print&ids=";
-  let MIN_START_ID   = 4289912;
+  let MIN_START_ID   = 5005476;
   const MAX_ATTEMPTS = 5;
   const LOCK_MINUTES = 10;
 
@@ -196,7 +196,7 @@
     const num = parseInt(normalizeDigits(val), 10);
     if (!isNaN(num) && num > 0) {
       MIN_START_ID = num;
-      safeSet(sessionStorage, "exportMinStartId", String(MIN_START_ID));
+      safeSet(sessionStorage, "importMinStartId", String(MIN_START_ID));
       if ($("minStartHint")) {
         $("minStartHint").textContent = `সর্বনিম্ন ${MIN_START_ID} বা তার পরের লিংক নাম্বার দিতে হবে (ইংরেজি সংখ্যায়)`;
       }
@@ -206,7 +206,7 @@
     }
   }
 
-  const savedMin = safeGet(sessionStorage, "exportMinStartId");
+  const savedMin = safeGet(sessionStorage, "importMinStartId");
   if (savedMin) applyMinStartId(savedMin);
 
   async function syncMinStartId() {
@@ -378,7 +378,7 @@
   }
 
   // ===== Receipt Finder মূল লজিক =====
-  const LS = 'cnfFinderExportDash.v1';
+  const LS = 'cnfFinderExporttDash.v1';
   const fields = ['proxy', 'key', 'name', 'ain', 'barcode', 'mode', 'startId', 'par', 'delay', 'max'];
 
   try {
