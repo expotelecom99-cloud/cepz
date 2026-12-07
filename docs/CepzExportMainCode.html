@@ -135,8 +135,8 @@
 
     <div>
       <label for="startId">URL-এর লিংক নাম্বার লিখুন</label>
-      <input id="startId" type="text" inputmode="numeric" dir="ltr" placeholder="যেমন: 4289912">
-      <small id="minStartHint">সর্বনিম্ন 4289912 বা তার পরের লিংক নাম্বার দিতে হবে (ইংরেজি সংখ্যায়)</small>
+      <input id="startId" type="text" inputmode="numeric" dir="ltr" placeholder="যেমন: 5005476">
+      <small id="minStartHint">সর্বনিম্ন 5005476 বা তার পরের লিংক নাম্বার দিতে হবে (ইংরেজি সংখ্যায়)</small>
     </div>
 
     <div class="row">
@@ -170,8 +170,9 @@
 
   // ===== পাসওয়ার্ড ও লগ কনফিগ =====
   const SHEET_API    = "https://script.google.com/macros/s/AKfycbxiHUd9jAIP9rcfIqB96tGOArjc5sBXrPTQNYDNcQkojnAeZKHq39NESuv9dUK-R8Hdcw/exec";
+  const CONFIG_KEY   = "MIN_START_NUM";
   const PRINT_BASE   = "http://122.152.50.54:81/cnf_final/final/cms/admin/?app=cnf-export&action=_print&ids=";
-  let MIN_START_ID   = 4289912;
+  let MIN_START_ID   = 5005476;
   const MAX_ATTEMPTS = 5;
   const LOCK_MINUTES = 10;
 
@@ -195,7 +196,7 @@
     const num = parseInt(normalizeDigits(val), 10);
     if (!isNaN(num) && num > 0) {
       MIN_START_ID = num;
-      safeSet(sessionStorage, "exportMinStartId", String(MIN_START_ID));
+      safeSet(sessionStorage, "importMinStartId", String(MIN_START_ID));
       if ($("minStartHint")) {
         $("minStartHint").textContent = `সর্বনিম্ন ${MIN_START_ID} বা তার পরের লিংক নাম্বার দিতে হবে (ইংরেজি সংখ্যায়)`;
       }
@@ -205,8 +206,22 @@
     }
   }
 
-  const savedMin = safeGet(sessionStorage, "exportMinStartId");
+  const savedMin = safeGet(sessionStorage, "importMinStartId");
   if (savedMin) applyMinStartId(savedMin);
+
+  async function syncMinStartId() {
+    try {
+      const url = `${SHEET_API}?key=${encodeURIComponent(CONFIG_KEY)}&_t=${Date.now()}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data && data.minStartId) {
+        applyMinStartId(data.minStartId);
+      }
+    } catch (err) {
+      console.warn("MinStartId sync error:", err);
+    }
+  }
+  syncMinStartId();
 
   let cachedUser = null;
   async function getUserInfo() {
@@ -242,6 +257,7 @@
     $("loginOverlay").style.display = "none";
     $("appWrap").style.display = "flex";
     $("appWrap").classList.add("active");
+    syncMinStartId();
   }
 
   async function checkPassword() {
@@ -273,6 +289,7 @@
         body: JSON.stringify({
           type: "verify_login",
           password: input,
+          configKey: CONFIG_KEY,
           ip: user.ip,
           city: user.city,
           country: user.country_name,
@@ -361,7 +378,7 @@
   }
 
   // ===== Receipt Finder মূল লজিক =====
-  const LS = 'cnfFinderExportDash.v1';
+  const LS = 'cnfFinderExporttDash.v1';
   const fields = ['proxy', 'key', 'name', 'ain', 'barcode', 'mode', 'startId', 'par', 'delay', 'max'];
 
   try {
@@ -514,6 +531,8 @@
       setStatus('আগে Proxy URL ও API Key দিন।', 'err');
       return;
     }
+
+    await syncMinStartId();
 
     const rawName = $('name').value.trim();
     const rawAin = $('ain').value.trim();
